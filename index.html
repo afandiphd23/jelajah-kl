@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Jelajah KL Dari Udara v1.0 — drfendi studio</title>
+<title>Jelajah KL Dari Udara v1.1 — drfendi studio</title>
 <meta name="description" content="Game penerbangan 3D menjelajah Kuala Lumpur: Menara Berkembar Petronas, Merdeka 118, Menara KL dan 8 gelang biru.">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -93,6 +93,15 @@
     font-weight:900;padding:13px 30px;border-radius:999px;cursor:pointer}
   .ghostBtn{background:rgba(16,64,99,.85);color:#eaf6ff;border:1px solid rgba(160,220,255,.55);
     font-size:17px;font-weight:700;padding:13px 26px;border-radius:999px;cursor:pointer}
+
+  /* Radio live */
+  #radioBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:8px;background:rgba(8,16,28,.92);border:1.5px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 12px;color:#fff;max-width:96vw;box-shadow:0 8px 24px rgba(0,0,0,.45);font-family:inherit}
+  #radioBar .ric{font-size:18px}
+  #radioBar select{max-width:38vw;background:#10233c;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 9px;font-weight:700}
+  #radioPlay{background:#f5b301;color:#14202e;border:0;border-radius:999px;padding:8px 16px;font-weight:900;cursor:pointer;white-space:nowrap}
+  #radioStatus{font-size:12px;color:#cfe3f5;white-space:nowrap;max-width:30vw;overflow:hidden;text-overflow:ellipsis}
+  #radioVol{width:74px;accent-color:#f5b301}
+  @media(max-width:640px){#radioStatus{display:none}#radioVol{width:52px}#radioBar select{max-width:34vw}}
 </style>
 </head>
 <body>
@@ -132,10 +141,10 @@
 <!-- Menu -->
 <div id="menu">
   <div class="card">
-    <h1>Jelajah <span class="kl">KL</span> Dari Udara<span class="ver">v1.0</span></h1>
+    <h1>Jelajah <span class="kl">KL</span> Dari Udara<span class="ver">v1.1</span></h1>
     <p class="sub">Terbang mengelilingi Kuala Lumpur dalam 3D — Menara Berkembar Petronas,
       Merdeka 118, Menara KL dan TRX. Lalui <b>8 gelang biru</b> mengikut urutan mercu tanda
-      untuk mengumpul skor. Selamat terbang, Dr!</p>
+      untuk mengumpul skor. Selamat terbang, Dr! Radio live Malaysia 51 stesen di bawah — tekan Main bila-bila masa.</p>
     <div class="label">Pilih cuaca</div>
     <div class="weatherRow" id="menuWeather"></div>
     <div id="fallback" class="hidden"></div>
@@ -147,7 +156,7 @@
       <b>Shift</b> laju, <b>Ctrl</b> perlahan • <b>R</b> naik, <b>F</b> turun • <b>C</b> kamera<br>
       Telefon: kayu ria (joystick) di kiri + gelangsar pendikit di kanan.
     </p>
-    <p class="credit">drfendi studio • Jelajah KL Dari Udara v1.0</p>
+    <p class="credit">drfendi studio • Jelajah KL Dari Udara v1.1</p>
   </div>
 </div>
 
@@ -163,10 +172,20 @@
       <button class="bigBtn" id="againBtn">Main Semula</button>
       <button class="ghostBtn" id="finishMenuBtn">Kembali ke Menu</button>
     </div>
-    <p class="credit">drfendi studio • Jelajah KL Dari Udara v1.0</p>
+    <p class="credit">drfendi studio • Jelajah KL Dari Udara v1.1</p>
   </div>
 </div>
 
+
+<!-- Radio live Malaysia (51 stesen, sama seperti Jom Jalan) -->
+<div id="radioBar" aria-label="Radio live Malaysia">
+  <span class="ric" aria-hidden="true">📻</span>
+  <select id="radioStation" aria-label="Pilih stesen radio"></select>
+  <button id="radioPlay" type="button">▶ Main</button>
+  <span id="radioStatus">Radio live — tekan Main</span>
+  <input id="radioVol" type="range" min="0" max="100" value="80" aria-label="Kelantangan radio">
+</div>
+<audio id="radioAudio" preload="none"></audio>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -1016,6 +1035,54 @@ window.addEventListener("resize", function(){
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 animate();
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+var REVMA="https://stream.rcs.revma.com/",STW="https://playerservices.streamtheworld.com/api/livestream-redirect/";
+var STATIONS=[
+ ["Era","103.3","Popular Melayu","Hit Melayu terkini",REVMA+"gs7xxfmbv4uvv"],["Sinar","96.7","Popular Melayu","Lagu & celoteh pagi",REVMA+"azatk0tbv4uvv"],["Hot FM","97.6","Popular Melayu","Muzik & lawak",REVMA+"drakdf8mtd3vv"],["Suria FM","105.3","Popular Melayu","Hit & info semasa",STW+"SURIA_FMAAC_SC"],["Kool 101","101.3","Popular Melayu","Muzik retro & evergreen",REVMA+"3930238mtd3vv"],["THR Gegar","Pantai Timur","Popular Melayu","Kelantan · Terengganu · Pahang",REVMA+"5k0z5ssbv4uvv"],["Zayan","Digital","Popular Melayu","Islamik kontemporari",REVMA+"7ww2a4tbv4uvv"],["IKIMfm","91.5","Popular Melayu","Ilmu & Islam",REVMA+"kz3pdu9wz2nwv"],
+ ["Hitz","92.9","English","Hit English & K-pop",REVMA+"488kt4sbv4uvv"],["Mix","94.5","English","Adult contemporary",REVMA+"v5pq3htbv4uvv"],["Lite","105.7","English","Soft & easy",REVMA+"bn4ex8sbv4uvv"],["Fly FM","95.8","English","Hit semasa",REVMA+"q17aka9mtd3vv"],["BFM 89.9","89.9","English","Bisnes & berita","https://22253.live.streamtheworld.com/BFM_SC"],["Red FM","104.9","English","Hit English","https://22273.live.streamtheworld.com/RED_FMAAC.aac"],
+ ["My FM","101.8","Cina","Hit Mandarin",REVMA+"hc3unrtbv4uvv"],["Melody","103.0","Cina","Mandarin evergreen",REVMA+"2u1n6dtbv4uvv"],["Eight FM","88.1","Cina","C-pop & Cantopop",REVMA+"qp0xrd9mtd3vv"],["988","98.8","Cina","Mandarin — muzik & info","https://28103.live.streamtheworld.com/988_FMAAC.aac"],["GoXuan","88.9","Cina","Mandarin muda",REVMA+"xt9nhzsbv4uvv"],["CITYPlus FM","Kuala Lumpur","Cina","Mandarin — bisnes & gaya hidup",REVMA+"9ykdmcawe1bwv"],
+ ["Raaga","Tamil","Tamil","Hit & evergreen Tamil",REVMA+"1ut6qwtbv4uvv"],
+ ["Nasional FM","88.5","RTM Nasional","Berita & muzik se-Malaysia",STW+"NASIONAL_FM.mp3"],["Radio Klasik","87.7","RTM Nasional","Lagu lama menggamit kenangan",STW+"RADIO_KLASIKAAC_SC"],["TraXX FM","90.3","RTM Nasional","English — berita & muzik",STW+"TRAXX_FMAAC_SC"],["Ai FM","89.3","RTM Nasional","Mandarin & dialek Cina",STW+"AI_FMAAC_SC"],["Minnal FM","92.3","RTM Nasional","Tamil",STW+"MINNAL_FMAAC_SC"],["Asyik FM","91.1","RTM Nasional","Bahasa Orang Asli",STW+"ASYIK_FM.mp3"],
+ ["KL FM","97.2","RTM Negeri","Suara Kuala Lumpur",STW+"KL_FMAAC_SC"],["Selangor FM","100.9","RTM Negeri","Suara Selangor",STW+"SELANGOR_FMAAC_SC"],["Johor FM","101.9","RTM Negeri","Permata Selatan",STW+"JOHOR_FMAAC_SC"],["Melaka FM","102.3","RTM Negeri","Suara Melaka",STW+"MELAKA_FMAAC_SC"],["Negeri FM","92.6","RTM Negeri","Suara Negeri Sembilan",STW+"NEGERI_FMAAC_SC"],["Pahang FM","104.1","RTM Negeri","Suara Pahang",STW+"PAHANG_FMAAC_SC"],["Terengganu FM","88.7","RTM Negeri","Suara Terengganu","https://22243.live.streamtheworld.com/TERENGGANU_FMAAC_SC"],["Kelantan FM","102.9","RTM Negeri","Suara Kelantan",STW+"KELANTAN_FMAAC.aac"],["Perak FM","95.6","RTM Negeri","Suara Perak",STW+"PERAK_FMAAC_SC"],["Kedah FM","97.5","RTM Negeri","Suara Kedah",STW+"KEDAH_FMAAC_SC"],["Perlis FM","102.9","RTM Negeri","Suara Perlis",STW+"PERLIS_FMAAC_SC"],["Mutiara FM","95.7","RTM Negeri","Suara Pulau Pinang",STW+"MUTIARA_FMAAC_SC"],["Sabah FM","Kota Kinabalu","RTM Negeri","Suara Sabah",STW+"SABAH_FMAAC.aac"],["Sarawak FM","Kuching","RTM Negeri","Suara Sarawak",STW+"SARAWAK_FMAAC_SC"],
+ ["Langkawi FM","Langkawi","Tempatan & Borneo","Suara Langkawi",STW+"LANGKAWI_FM.mp3"],["Labuan FM","Labuan","Tempatan & Borneo","Suara Labuan",STW+"LABUAN_FMAAC_SC"],["Wai FM","Iban · Kuching","Tempatan & Borneo","Bahasa Iban",STW+"WAI_FM_IBAN.mp3"],["Sabah V FM","Kota Kinabalu","Tempatan & Borneo","Suara Sabah",STW+"SABAH_VFMAAC.aac"],["Sibu FM","Sibu","Tempatan & Borneo","Suara Sibu",STW+"SIBU_FMAAC_SC"],["Miri FM","Miri","Tempatan & Borneo","Suara Miri",STW+"MIRI_FMAAC_SC"],["Sandakan FM","Sandakan","Tempatan & Borneo","Suara Sandakan",STW+"SANDAKAN_FMAAC_SC"],["Keningau FM","Keningau","Tempatan & Borneo","Suara Keningau",STW+"KENINGAU_FM.mp3"],["Cats FM","Kuching","Tempatan & Borneo","Hit Sarawak",REVMA+"51qe53rv0y3vv.m4a"],["Manis FM","Terengganu","Tempatan & Borneo","Hit Pantai Timur",REVMA+"nzgauqq1v7zuv"]
+].map(a=>({name:a[0],freq:a[1],group:a[2],desc:a[3],url:a[4]}));
+var sel=document.getElementById("radioStation"),btn=document.getElementById("radioPlay"),
+    st=document.getElementById("radioStatus"),vol=document.getElementById("radioVol"),
+    au=document.getElementById("radioAudio"),playing=false,cur=-1;
+var groups={};
+STATIONS.forEach(function(s,i){(groups[s.group]=groups[s.group]||[]).push(i);});
+Object.keys(groups).forEach(function(g){
+  var og=document.createElement("optgroup");og.label=g;
+  groups[g].forEach(function(i){var o=document.createElement("option");o.value=i;
+    o.textContent=STATIONS[i].name+" "+STATIONS[i].freq;og.appendChild(o);});
+  sel.appendChild(og);
+});
+try{var saved=parseInt(localStorage.getItem("jelajahKlRadio")||"3",10);
+  if(saved>=0&&saved<STATIONS.length)sel.value=String(saved);}catch(e){}
+au.volume=vol.value/100;
+function label(t){st.textContent=t;}
+function stop(){au.pause();au.removeAttribute("src");au.load();playing=false;btn.textContent="▶ Main";}
+function play(){
+  var i=parseInt(sel.value,10),s=STATIONS[i];cur=i;
+  try{localStorage.setItem("jelajahKlRadio",String(i));}catch(e){}
+  label("Menyambung "+s.name+"…");
+  au.src=s.url;au.volume=vol.value/100;
+  var pr=au.play();
+  if(pr&&pr.catch)pr.catch(function(){label("Gagal main "+s.name+" — cuba stesen lain");playing=false;btn.textContent="▶ Main";});
+}
+btn.addEventListener("click",function(){ if(playing){stop();label("Radio berhenti");}else play(); });
+sel.addEventListener("change",function(){ if(playing||cur>=0) play(); else label("Radio live — tekan Main"); });
+vol.addEventListener("input",function(){au.volume=vol.value/100;});
+au.addEventListener("playing",function(){playing=true;btn.textContent="⏸ Berhenti";
+  label("🔴 LIVE "+STATIONS[cur].name+" "+STATIONS[cur].freq);});
+au.addEventListener("waiting",function(){if(cur>=0)label("Menimbal "+STATIONS[cur].name+"…");});
+au.addEventListener("error",function(){if(cur>=0){label("Stesen tidak dapat dihubungi — cuba lain");playing=false;btn.textContent="▶ Main";}});
+au.addEventListener("pause",function(){if(playing&&au.readyState<3){/* buffering pause */}});
 })();
 </script>
 </body>
