@@ -1,6 +1,7 @@
-# Jelajah KL Dari Udara v1.0 — drfendi studio
+# Jelajah KL Dari Udara v1.2 — drfendi studio
 Options -Indexes
 DirectoryIndex index.html
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
+    Header set Cache-Control "no-cache"
 </IfModule>
